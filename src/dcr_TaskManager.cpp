@@ -1,4 +1,5 @@
 #include "dcr_TaskManager.h"
+#include <esp_idf_version.h>
 
 #include <algorithm>
 
@@ -129,9 +130,12 @@ void TaskManager::begin()
 
 #if defined(CONFIG_ESP_TASK_WDT) && CONFIG_ESP_TASK_WDT
   disableLoopWDT();
+  // IDF 5+ deinit unsubscribes the idle tasks itself and aborts if one is already gone.
+#if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(5, 0, 0)
   disableCore0WDT();
 #if portNUM_PROCESSORS > 1
   disableCore1WDT();
+#endif
 #endif
   esp_err_t twdtEnd = esp_task_wdt_deinit();
   if (twdtEnd != ESP_OK && twdtEnd != ESP_ERR_NOT_FOUND)
